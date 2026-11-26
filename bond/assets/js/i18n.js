@@ -176,7 +176,9 @@ window.NTE_I18N = {
       "魔法膨胀全麦面包": "Magi-Puff Whole Wheat Bread",
       "鲍勃茶园": "Bob's Tea Garden",
       "黄釉雅器": "Yellow Glaze Vase",
-      "明亮~wink大作战！": "Blink! Wink Battle!"
+      "明亮~wink大作战！": "Blink! Wink Battle!",
+      "清影台灯": "Clean Table Lamp",
+      "砂海白": "Seaside White"
   },
 
   // 地点串：整串预先翻译，避免运行时拼错
@@ -215,6 +217,8 @@ window.NTE_I18N = {
       "集山忘野花店（桥间地/绘空町/米格尔区/新赫兰德区）": "Hillside Blooms Florist - Bridge Crossings / Illusion Town / Miguel District / New Herland District",
       "集山忘野花店（绘空町）": "Hillside Blooms Florist - Illusion Town",
       "食为天家庭餐厅（桥间地/绘空町/米格尔区/新赫兰德区）": "Food First Family Restaurant - Bridge Crossings / Illusion Town / Miguel District / New Herland District",
-      "鲍勃叔叔专卖售货机 / 2-Four便利店（米格尔区）": "Bob's Vending Machine  ·  2-Four Convenience Store - Miguel District"
+      "鲍勃叔叔专卖售货机 / 2-Four便利店（米格尔区）": "Bob's Vending Machine  ·  2-Four Convenience Store - Miguel District",
+      "布朗电器店（桥间地/绘空町/米格尔区）": "Brown Electronics Store - Bridge Crossings / Illusion Town / Miguel District",
+      "9℃咖啡店（桥间地/绘空町/米格尔区/新赫兰德区）": "9°C Coffee - Bridge Crossings / Illusion Town / Miguel District / New Herland District"
   }
 };

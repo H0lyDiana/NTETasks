@@ -101,8 +101,8 @@ window.NTE_DATA = {
       cheap: { items: ["明亮~wink大作战！"], fav: 100, fons: 600, where: "竹本清源药妆店（桥间地/绘空町/米格尔区/新赫兰德区）" },
       gift:  { items: ["烦恼纸飞机", "小幽灵徽章", "好朋友贴纸"], fav: 200, fons: 0, where: "曳尔沐角色特性：在吗在吗" } },
     { name: "Exe",
-      fast:  { items: ["占位"], fav: 400, fons: 10000, where: " " },
-      cheap: { items: ["占位"], fav: 200, fons: 5000, where: " " },
-      gift:  { items: ["占位"], fav: 100, fons: 500, where: " " } }
+      fast:  { items: ["清影台灯"], fav: 400, fons: 10000, where: "布朗电器店（桥间地/绘空町/米格尔区）" },
+      cheap: { items: ["砂海白"], fav: 100, fons: 450, where: "9℃咖啡店（桥间地/绘空町/米格尔区/新赫兰德区）" },
+      gift:  { items: ["泠泠琉光"], fav: 200, fons: 5400, where: "集山忘野花店（桥间地/米格尔区）" } }
   ]
 };

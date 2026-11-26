@@ -6,7 +6,7 @@ window.NTE_DATA = {
     { key: "daily",    label: "每日",       icon: "daily",    reset: "daily" },
     { key: "weekly",   label: "每周",       icon: "weekly",   reset: "weekly" },
     { key: "special",  label: "特殊",       icon: "star",     reset: "custom",
-      version: "[1.5]致电，空想迷数 上", cardTask: 50 },
+      version: "[1.5]致电，空想迷数", cardTask: 50 },
     { key: "monthly",  label: "每月",       icon: "monthly",  reset: "monthly" },
     { key: "all",      label: "所有",       icon: "grid" }
   ],
