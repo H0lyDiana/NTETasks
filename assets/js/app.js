@@ -830,13 +830,14 @@
   }
 
   /* ---------------- 渲染：版本日历 ---------------- */
-  // 图片统一放在 assets/img/，文件名即版本号，统一用 webp（质量 88，原 jpg 约 1/4.5 体积）；ratio = 高 / 宽，用来撑住占位高度
+  // 图片统一放在 assets/img/，文件名即版本号，多数用 webp（质量 88，原 jpg 约 1/4.5 体积），1.6 是 avif；ratio = 高 / 宽，用来撑住占位高度
   const CAL_VERSIONS = [
     { v: "[1.1]游梦洄廊", src: "assets/img/1.1.webp", ratio: 1.2 },
     { v: "[1.2]九百九十九夜", src: "assets/img/1.2.webp", ratio: 1.4974 },
     { v: "[1.3]雾中朔望星回", src: "assets/img/1.3.webp", ratio: 1.8484 },
     { v: "[1.4]祷歌为谁而诵", src: "assets/img/1.4.webp", ratio: 1.7328 },
-    { v: "[1.5]致电，空想迷数", src: "assets/img/1.5.webp", ratio: 1.8517 }
+    { v: "[1.5]致电，空想迷数", src: "assets/img/1.5.webp", ratio: 1.8517 },
+    { v: "[1.6]绯愿的终幕曲", src: "assets/img/1.6.avif", ratio: 1.7310 }
   ];
 
   // 只在第一次进工具页时铺一次 DOM，之后展开状态由浏览器自己保留
@@ -853,7 +854,7 @@
                style="aspect-ratio:1/${it.ratio}" />
         </a>
       </details>`).join("");
-    // 展开时才真正请求原图（5 张合计约 3.7MB，不能一进页面就拉）
+    // 展开时才真正请求原图（6 张合计约 3.8MB，不能一进页面就拉）
     el.calList.querySelectorAll("details.cal-item").forEach((box) => {
       box.addEventListener("toggle", () => {
         if (!box.open) return;

@@ -7,7 +7,7 @@ window.NTE_I18N = {
   ui:   {
     "zh": {
       "title": "异环 · 致电，空想迷数 V1.5 赠礼速查 · NTEBond",
-      "desc": "《异环》V1.5「致电，空想迷数」全 25 位角色赠礼速查：速升、省钱、均衡三条路线，含赠礼名称与获取地点，可按当前等级与好感度计算所需礼物数量与方斯。",
+      "desc": "《异环》V1.5「致电，空想迷数」全 26 位角色赠礼速查：速升、省钱、均衡三条路线，含赠礼名称与获取地点，可按当前等级与好感度计算所需礼物数量与方斯。",
       "kicker": "异环 · 致电，空想迷数 · V1.5",
       "themeToLight": "白昼",
       "themeToDark": "黑夜",
@@ -49,7 +49,7 @@ window.NTE_I18N = {
     },
   "en": {
     "title": "Neverness to Everness V1.5 Gift Guide · NTEBond",
-    "desc": "Neverness to Everness V1.5 gift guide for all 25 characters: fastest, cheapest and balanced routes, with gift names and where to buy them, plus a calculator for gifts and Fons needed.",
+    "desc": "Neverness to Everness V1.5 gift guide for all 26 characters: fastest, cheapest and balanced routes, with gift names and where to buy them, plus a calculator for gifts and Fons needed.",
     "kicker": "Neverness to Everness · V1.5",
     "themeToLight": "Day",
     "themeToDark": "Night",
@@ -117,7 +117,8 @@ window.NTE_I18N = {
       "达芙蒂尔": "Daffodill",
       "阿德勒": "Adler",
       "黑羽": "Blackbird",
-      "曳尔沐": "Elyms"
+      "曳尔沐": "Elyms",
+      "妮夏": "Nitsa"
   },
 
   // 赠礼：中文名 -> 英文名（图标文件名仍用中文，故只换显示文本）
@@ -178,7 +179,10 @@ window.NTE_I18N = {
       "黄釉雅器": "Yellow Glaze Vase",
       "明亮~wink大作战！": "Blink! Wink Battle!",
       "清影台灯": "Clean Table Lamp",
-      "砂海白": "Seaside White"
+      "砂海白": "Seaside White",
+      "学园制服包": "School Uniform Bag",
+      "猫猫讨厌柠檬冰茶": "Nyanko Enemy Iced Lemon Tea",
+      "识川": "Knowledge Stream"
   },
 
   // 地点串：整串预先翻译，避免运行时拼错
@@ -219,6 +223,7 @@ window.NTE_I18N = {
       "食为天家庭餐厅（桥间地/绘空町/米格尔区/新赫兰德区）": "Food First Family Restaurant - Bridge Crossings / Illusion Town / Miguel District / New Herland District",
       "鲍勃叔叔专卖售货机 / 2-Four便利店（米格尔区）": "Bob's Vending Machine  ·  2-Four Convenience Store - Miguel District",
       "布朗电器店（桥间地/绘空町/米格尔区）": "Brown Electronics Store - Bridge Crossings / Illusion Town / Miguel District",
-      "9℃咖啡店（桥间地/绘空町/米格尔区/新赫兰德区）": "9°C Coffee - Bridge Crossings / Illusion Town / Miguel District / New Herland District"
+      "9℃咖啡店（桥间地/绘空町/米格尔区/新赫兰德区）": "9°C Coffee - Bridge Crossings / Illusion Town / Miguel District / New Herland District",
+      "白鲸书店（米格尔区）": "Moby-Dick Bookstore - Miguel District"
   }
 };

@@ -6,7 +6,7 @@ window.NTE_DATA = {
     { key: "daily",    label: "每日",       icon: "daily",    reset: "daily" },
     { key: "weekly",   label: "每周",       icon: "weekly",   reset: "weekly" },
     { key: "special",  label: "特殊",       icon: "star",     reset: "custom",
-      version: "[1.5]致电，空想迷数", cardTask: 50 },
+      version: "[1.6]绯愿的终幕曲", cardTask: 50 },
     { key: "monthly",  label: "每月",       icon: "monthly",  reset: "monthly" },
     { key: "all",      label: "所有",       icon: "grid" }
   ],
@@ -87,8 +87,8 @@ window.NTE_DATA = {
       steps: ["埃德嘉羁遇等级10级解锁", "使用读后感", "获得随机猎人攻略"] },
 
     /* ---------------- 特殊（自定义：开始时间 + 重置间隔，按周期往后数） ---------------- */
-    { id: 50, cat: "special", title: "致电，空想迷数", startAt: "2026-09-24T05:00:00+08:00", every: 21,
-      steps: ["异环1.5上半"] },
+    { id: 50, cat: "special", title: "绯愿的终幕曲", startAt: "2026-09-24T05:00:00+08:00", every: 21,
+      steps: ["异环1.6"] },
     { id: 37, cat: "special", title: "大亨计划激励金", startAt: "2026-10-05T05:00:00+08:00", every: 14,
       steps: ["都市大亨→都市闲趣→即刻落槌→展览柜收益", "都市大亨→都市闲趣→排球之星→周常联赛", "都市大亨→都市闲趣→粉爪大劫案"] },
     { id: 38, cat: "special", title: "轨外之境", startAt: "2026-10-16T05:00:00+08:00", every: 14,

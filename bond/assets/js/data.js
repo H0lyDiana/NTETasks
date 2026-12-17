@@ -103,6 +103,10 @@ window.NTE_DATA = {
     { name: "Exe",
       fast:  { items: ["清影台灯"], fav: 400, fons: 10000, where: "布朗电器店（桥间地/绘空町/米格尔区）" },
       cheap: { items: ["砂海白"], fav: 100, fons: 450, where: "9℃咖啡店（桥间地/绘空町/米格尔区/新赫兰德区）" },
-      gift:  { items: ["泠泠琉光"], fav: 200, fons: 5400, where: "集山忘野花店（桥间地/米格尔区）" } }
+      gift:  { items: ["泠泠琉光"], fav: 200, fons: 5400, where: "集山忘野花店（桥间地/米格尔区）" } },
+    { name: "妮夏",
+      fast:  { items: ["学园制服包"], fav: 400, fons: 12000, where: "Oops!Chest礼品店（桥间地）" },
+      cheap: { items: ["猫猫讨厌柠檬冰茶"], fav: 100, fons: 450, where: "抽风猫奶茶铺（桥间地/绘空町/米格尔区/新赫兰德区）" },
+      gift:  { items: ["识川"], fav: 200, fons: 5000, where: "白鲸书店（米格尔区）" } }
   ]
 };

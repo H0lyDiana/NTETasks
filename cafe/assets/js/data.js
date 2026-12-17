@@ -41,6 +41,7 @@ const EMP = [
   {n:'伊洛伊',   s:{flow:63}},
   {n:'灵可',     s:{flow:63}},
   {n:'明音凛',   s:{flow:63}},
+  {n:'妮夏',     s:{flow:63}},
 ];
 const CS = {n:'专属客服', s:{flowPct:1}, cs:true};
 
@@ -48,12 +49,12 @@ const CS = {n:'专属客服', s:{flowPct:1}, cs:true};
 const EMP_AV_DIR = 'assets/img/chars/';
 function empAv(n){ return EMP_AV_DIR + n + '.webp'; }
 const EMP_NAMES = EMP.map(e=>e.n);
-const DEF_USED = ['哈尼娅','埃德嘉','海月','早雾','明音凛','小吱','安魂曲','真红','伊洛伊','灵可'];
+const DEF_USED = ['哈尼娅','埃德嘉','海月','早雾','明音凛','妮夏','安魂曲','真红','伊洛伊','灵可'];
 const MAX_EMP = 10;
 const BASE_FLOW = 2400;
 
 const BASE_DAY = Date.UTC(2026,8,11);
-const KEY = 'yikaishe.v4';   /* v4：默认编排改为明音凛（替换达芙蒂尔），旧缓存不再沿用 */
+const KEY = 'yikaishe.v5';   /* v5：默认编排改为妮夏（替换小吱），旧缓存不再沿用 */
 
 /* ================= 中英词条（英文词条参考 word.xlsx） ================= */
 const CAT_EN   = {'主食':'Main Dishes','甜品':'Desserts','饮料':'Beverages','面粉':'Flour','水果':'Fruit','咖啡豆':'Coffee Beans'};
@@ -72,7 +73,7 @@ const PROD_EN = {
 const EMP_EN = {
   '早雾':'Sakiri','安魂曲':'Lacrimosa','翳':'Skia','娜娜莉':'Nanally','薄荷':'Mint','哈尼娅':'Haniel',
   '埃德嘉':'Edgar','白藏':'Baicang','哈索尔':'Hathor','阿德勒':'Adler','达芙蒂尔':'Daffodill',
-  '海月':'Aurelia','小吱':'Chiz','伊洛伊':'Iroi','真红':'Shinku','明音凛':'Akane Rin','灵可':'Lingke',
+  '海月':'Aurelia','小吱':'Chiz','伊洛伊':'Iroi','真红':'Shinku','明音凛':'Akane Rin','灵可':'Lingke','妮夏':'Nisha',
 };
 
 const I18N = {
@@ -120,7 +121,7 @@ const I18N = {
           上阵上限 <code>10 名雇员 + 1 名专属客服</code>，只有「已使用」一侧的加成参与计算。<br>
           总人流量 = (2400 + Σ人流量) × (1 + Σ人流量%)<br>
           人流量加成 = 总人流量 ÷ 2400<br>
-          默认编排下：(2400 + 297) × 1.035 = <code>2791.40</code>，加成 <code>1.1631×</code>
+          默认编排下：(2400 + 315) × 1.035 = <code>2810.03</code>，加成 <code>1.1708×</code>
         </p>`,
     calNote:`<h3>循环顺序</h3>
             <p>主食 → 甜品 → 饮料 → 面粉 → 水果 → 咖啡豆，每 6 天一轮。主食 / 甜品 / 饮料加成为 <code>1</code>，面粉 / 水果 / 咖啡豆加成为 <code>0.75</code>。</p>
@@ -170,7 +171,7 @@ const I18N = {
           Up to <code>10 employees + 1 exclusive customer service</code>; only bonuses on the "Deployed" side count.<br>
           Total traffic = (2400 + ΣTraffic) × (1 + ΣTraffic%)<br>
           Traffic multiplier = Total traffic ÷ 2400<br>
-          With the default lineup: (2400 + 297) × 1.035 = <code>2791.40</code>, multiplier <code>1.1631×</code>
+          With the default lineup: (2400 + 315) × 1.035 = <code>2810.03</code>, multiplier <code>1.1708×</code>
         </p>`,
     calNote:`<h3>Cycle Order</h3>
             <p>Main Dishes → Desserts → Beverages → Flour → Fruit → Coffee Beans, one cycle every 6 days. Main Dishes / Desserts / Beverages have a bonus of <code>1</code>; Flour / Fruit / Coffee Beans <code>0.75</code>.</p>
