@@ -6,9 +6,9 @@
 window.NTE_I18N = {
   ui:   {
     "zh": {
-      "title": "异环 · 致电，空想迷数 V1.5 赠礼速查 · NTEBond",
-      "desc": "《异环》V1.5「致电，空想迷数」全 26 位角色赠礼速查：速升、省钱、均衡三条路线，含赠礼名称与获取地点，可按当前等级与好感度计算所需礼物数量与方斯。",
-      "kicker": "异环 · 致电，空想迷数 · V1.5",
+      "title": "异环 · 绯愿的终幕曲 V1.6 赠礼速查 · NTEBond",
+      "desc": "《异环》V1.6「绯愿的终幕曲」全 26 位角色赠礼速查：速升、省钱、均衡三条路线，含赠礼名称与获取地点，可按当前等级与好感度计算所需礼物数量与方斯。",
+      "kicker": "异环 · 绯愿的终幕曲 · V1.6",
       "themeToLight": "白昼",
       "themeToDark": "黑夜",
       "themeAriaDark": "切换到白昼主题",
@@ -48,9 +48,9 @@ window.NTE_I18N = {
       "pcs": "份"
     },
   "en": {
-    "title": "Neverness to Everness V1.5 Gift Guide · NTEBond",
-    "desc": "Neverness to Everness V1.5 gift guide for all 26 characters: fastest, cheapest and balanced routes, with gift names and where to buy them, plus a calculator for gifts and Fons needed.",
-    "kicker": "Neverness to Everness · V1.5",
+    "title": "Neverness to Everness V1.6 Gift Guide · NTEBond",
+    "desc": "Neverness to Everness V1.6 gift guide for all 26 characters: fastest, cheapest and balanced routes, with gift names and where to buy them, plus a calculator for gifts and Fons needed.",
+    "kicker": "Neverness to Everness · V1.6",
     "themeToLight": "Day",
     "themeToDark": "Night",
     "themeAriaDark": "Switch to day theme",
