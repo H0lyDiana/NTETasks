@@ -61,17 +61,44 @@ function fmt(n,dp){
 function trim(n){ return (Math.round(n*100)/100).toString(); }
 
 /* ================= 状态 ================= */
-let S = {sel: DEF_SEL.slice(), date: ymd(effDate()), auto: true, used: DEF_USED.slice(), cs: true, lang:'zh', fold:true};
+let S = {sel: DEF_SEL.slice(), date: ymd(effDate()), auto: true, used: DEF_USED.slice(), cs: true, excl: [], lang:'zh', fold:true};
 
 /* ================= 计算 ================= */
-function buffs(){
+/* 上架商品的标签计数：每件商品的 ing 里每个标签各计 1 次 */
+function tagCounts(){
+  const c = {};
+  S.sel.forEach(i=>{
+    const p = PRODUCTS[i]; if(!p) return;
+    [...new Set(p.ing)].forEach(t=>{ c[t] = (c[t]||0) + 1; });
+  });
+  return c;
+}
+/* 条件加成是否满足：按标签数量或「N 件商品带同一标签」判断 */
+function ruleOn(r, c){
+  if(r.same) return Object.values(c).some(v=> v >= r.same);
+  return (c[r.tag] || 0) >= r.min;
+}
+/* 单个雇员在当前上架商品下的实际加成（常驻 + 已满足的条件） */
+function empBonuses(e, c){
   const b = {flow:0, sellAdd:0, sellPct:0, flowPct:0};
-  EMP.forEach(e=>{ if(S.used.includes(e.n)) for(const k in e.s) b[k]+=e.s[k]; });
+  if(e.s) for(const k in e.s) b[k] += e.s[k];
+  (e.rules||[]).forEach(r=>{ if(ruleOn(r, c)) for(const k in r.s) b[k] += r.s[k]; });
+  return b;
+}
+function buffs(c){
+  c = c || tagCounts();
+  const b = {flow:0, sellAdd:0, sellPct:0, flowPct:0};
+  EMP.forEach(e=>{
+    if(!S.used.includes(e.n)) return;
+    const x = empBonuses(e, c);
+    for(const k in b) b[k] += x[k];
+  });
   if(S.cs) for(const k in CS.s) b[k]+=CS.s[k];
   return b;
 }
 function calc(){
-  const b = buffs();
+  const counts = tagCounts();
+  const b = buffs(counts);
   const flow = (BASE_FLOW + b.flow) * (1 + b.flowPct/100);
   const flowMul = flow / BASE_FLOW;
   const cat = catOf(parseYmd(S.date));
@@ -102,7 +129,134 @@ function calc(){
     n:   S.sel.filter(i=> PRODUCTS[i] && PRODUCTS[i].ing.includes(c)).length,
   }));
 
-  return {b, flow, flowMul, cat, rows, rev, cmp};
+  return {b, flow, flowMul, cat, rows, rev, cmp, counts};
+}
+
+/* ================= 最优搭配（全局搜索最高小时营收） =================
+   1) 枚举全部「选 5 件商品」组合，按会触发的雇员条件规则归入若干条件档（profile）
+   2) 每个档内枚举「选 10 名雇员」子集，只保留 4 维加成 (flow/sellAdd/sellPct/flowPct)
+      不被其他组合全面压制的 Pareto 前沿（全维度单调递增，被压制者不可能最优）
+   3) 每个商品组合只与所属档的前沿逐一相乘，取小时营收最大者；同收益优先保留与当前更接近的组合 */
+let lastOpt = null;
+let optBusy = false;
+
+function popcount(x){ let c = 0; while(x){ x &= x-1; c++; } return c; }
+
+function selSignature(c){
+  return EMP.map(e => (e.rules||[]).map(r => ruleOn(r,c) ? '1' : '0').join('')).join('|');
+}
+
+function frontierOf(vecs, curMask){
+  const n = vecs.length, K = Math.min(MAX_EMP, n);
+  const front = [], eps = 1e-9;
+  const ov = m => popcount(m & curMask);
+  function consider(b, mask){
+    for(let i=0;i<front.length;i++){
+      const d = front[i].b;
+      if(d[0]>=b[0]-eps && d[1]>=b[1]-eps && d[2]>=b[2]-eps && d[3]>=b[3]-eps){
+        const eq = Math.abs(d[0]-b[0])<=eps && Math.abs(d[1]-b[1])<=eps &&
+                   Math.abs(d[2]-b[2])<=eps && Math.abs(d[3]-b[3])<=eps;
+        if(eq && ov(mask) > ov(front[i].mask)) front[i] = {b: b.slice(), mask};
+        return;
+      }
+    }
+    for(let i=front.length-1;i>=0;i--){
+      const d = front[i].b;
+      if(b[0]>=d[0]-eps && b[1]>=d[1]-eps && b[2]>=d[2]-eps && b[3]>=d[3]-eps) front.splice(i,1);
+    }
+    front.push({b: b.slice(), mask});
+  }
+  (function rec(start, depth, f0,f1,f2,f3, mask){
+    if(depth === K){ consider([f0,f1,f2,f3], mask); return; }
+    const last = n - (K - depth);
+    for(let i=start;i<=last;i++){
+      const v = vecs[i];
+      rec(i+1, depth+1, f0+v[0], f1+v[1], f2+v[2], f3+v[3], mask | (1<<i));
+    }
+  })(0,0, 0,0,0,0, 0);
+  return front;
+}
+
+function bestPlan(){
+  const cat = catOf(parseYmd(S.date));
+  const add = CAT_ADD[cat], isCoffee = cat === '咖啡豆';
+  const n = PRODUCTS.length, K = Math.min(MAX_SEL, n);
+  /* 排除未拥有的角色：只在可用角色池里选人 */
+  const pool = EMP.map((e,i)=>i).filter(i=> !(S.excl||[]).includes(EMP[i].n));
+  const curMask = pool.reduce((m,idx,j)=> S.used.includes(EMP[idx].n) ? (m | (1<<j)) : m, 0);
+  const profiles = new Map();
+  const combos = [];
+  const pick = new Array(K);
+  (function rec(start, depth){
+    if(depth === K){
+      let sumP = 0, h = 0;
+      const c = {};
+      for(const i of pick){
+        const p = PRODUCTS[i];
+        sumP += p.p;
+        if(p.ing.includes(cat)) h++;
+        for(const t of new Set(p.ing)) c[t] = (c[t]||0) + 1;
+      }
+      const key = selSignature(c);
+      if(!profiles.has(key)) profiles.set(key, { vecs: pool.map(idx => empBonuses(EMP[idx],c)) });
+      combos.push({idx: pick.slice(), sumP, h, key});
+      return;
+    }
+    for(let i=start;i<=n-(K-depth);i++){ pick[depth] = i; rec(i+1, depth+1); }
+  })(0,0);
+
+  profiles.forEach(p=>{
+    p.frontier = frontierOf(p.vecs.map(v=>[v.flow||0, v.sellAdd||0, v.sellPct||0, v.flowPct||0]), curMask);
+  });
+
+  const csPct = CS.s.flowPct || 0;   /* 专属客服常驻，最优解一定上阵 */
+  const curSel = S.sel.slice();
+  let best = null, bestRev = -Infinity, bestScore = -1;
+  for(const cb of combos){
+    const front = profiles.get(cb.key).frontier;
+    const selOv = cb.idx.reduce((s,i)=> s + (curSel.includes(i)?1:0), 0);
+    for(const fr of front){
+      const b = fr.b;
+      const flow = (BASE_FLOW + b[0]) * (1 + (b[3] + csPct)/100);
+      const t = 24 * flow / BASE_FLOW;
+      const mk = 1 + b[2]/100;
+      const rev = isCoffee
+        ? t * (mk * (cb.sumP + K * b[1]) + cb.h * add)
+        : t * mk * (cb.sumP + K * b[1] + cb.h * add);
+      const score = selOv + popcount(fr.mask & curMask);
+      if(rev > bestRev + 1e-6 || (Math.abs(rev - bestRev) <= 1e-6 && score > bestScore)){
+        bestRev = rev; bestScore = score;
+        best = { cat, rev, items: cb.idx.slice(), mask: fr.mask,
+                 b: [b[0], b[1], b[2], b[3] + csPct], flow, flowMul: flow / BASE_FLOW };
+      }
+    }
+  }
+  if(best){
+    const names = pool.filter((idx,j)=> best.mask & (1<<j)).map(idx=> EMP[idx].n);
+    best.emps = names;
+    best.used = EMP_NAMES.filter(n=> names.includes(n));
+  }
+  return best;
+}
+
+function runOpt(){
+  if(optBusy) return;
+  optBusy = true;
+  render();
+  setTimeout(()=>{
+    try{ lastOpt = bestPlan(); }catch(err){ console.error(err); lastOpt = null; }
+    optBusy = false;
+    render();
+  }, 30);
+}
+
+function applyOpt(o){
+  if(!o) return;
+  S.sel = o.items.slice().sort((a,b)=>a-b);
+  S.used = o.used.slice();
+  S.cs = true;
+  render();
+  toast(T('optDone'));
 }
 
 /* ================= 渲染 ================= */
@@ -129,6 +283,48 @@ const STAT_META = [
   ['flowPct','kFlowPct', 'b4'],
 ];
 
+function paintOpt(R){
+  const box = $('#optBox'); if(!box) return;
+  const head = `<div class="opt-h">
+      <div class="opt-tt"><b>${T('optTitle')}</b><span>${T('optSub',{cat:catName(R.cat)})}</span></div>
+      <button class="opt-btn" id="btnOpt" ${optBusy?'disabled':''}>${optBusy?T('optCalcing'):T('optBtn')}</button>
+    </div>`;
+  let body = '';
+  const excl = S.excl || [];
+  const avail = EMP.length - excl.length;
+  const poolHtml = `<div class="opt-poolwrap">
+      <div class="opt-l opt-poolh"><span>${T('optPool')} <em>${avail} / ${EMP.length}</em>${excl.length?' · '+T('optPoolExcluded',{n:excl.length}):''}</span>
+        ${excl.length?`<span class="opt-reset" id="optReset">${T('optPoolAll')}</span>`:''}</div>
+      <div class="opt-list pool">` +
+      EMP.map(e=>`<span class="op${excl.includes(e.n)?' off':''}" data-n="${e.n}"><i class="av" style="background-image:url('${empAv(e.n)}')"></i>${empName(e.n)}</span>`).join('') +
+      `</div></div>`;
+  if(lastOpt && lastOpt.cat === R.cat){
+    const diff = lastOpt.rev - R.rev;
+    const near = Math.abs(diff) < 0.005;
+    const gain = near ? T('optAlready')
+      : T('optGain', {v: (diff>0?'+':'')+fmt(diff,2), p: (diff>0?'+':'')+(diff/R.rev*100).toFixed(1)});
+    const itemChips = lastOpt.items.map(i=>{
+      const p = PRODUCTS[i];
+      return `<span class="oc"><i class="pimg" style="background-image:url('${prodImg(p.n)}')"></i>${prodName(p)}</span>`;
+    }).join('');
+    const empChips = lastOpt.used.map(n=>
+      `<span class="oe"><i class="av" style="background-image:url('${empAv(n)}')"></i>${empName(n)}</span>`).join('') +
+      `<span class="oe"><i class="av" style="background-image:url('${empAv(CS.n)}')"></i>${T('csName')}</span>`;
+    const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+    const applied = S.cs && sameSet(S.sel, lastOpt.items) && sameSet(S.used, lastOpt.used);
+    body = `<div class="opt-rev">
+        <div class="opt-big"><span>${T('optBest')}</span><b>${fmt(lastOpt.rev,2)}<i>/h</i></b></div>
+        <div class="opt-gain${diff>0.005?' up':(diff<-0.005?' down':'')}">${gain}</div>
+      </div>
+      <div class="opt-sec"><div class="opt-l">${T('optItems')} <em>${lastOpt.items.length} / ${MAX_SEL}</em></div><div class="opt-list">${itemChips}</div></div>
+      <div class="opt-sec"><div class="opt-l">${T('optEmps')} <em>${lastOpt.used.length} + 1</em></div><div class="opt-list">${empChips}</div></div>
+      <button class="opt-apply" id="optApply" ${applied?'disabled':''}>${applied?T('optApplied'):T('optApply')}</button>`;
+  }else{
+    body = `<div class="opt-hint">${T('optHint')}</div>`;
+  }
+  box.innerHTML = head + poolHtml + `<div class="opt-res">${body}</div>`;
+}
+
 function render(){
   const R = calc(), b = R.b;
   const d = parseYmd(S.date);
@@ -154,8 +350,11 @@ function render(){
   $('#sMul').innerHTML  = R.flowMul.toFixed(4) + '<span class="u">×</span>';
   $('#sFlow').innerHTML = fmt(R.flow,0);
 
+  paintOpt(R);
+
   /* 上架商品：已选的完整展示，未选的折叠成一行 */
-  $('#selCount').textContent = T('selCount', {n: S.sel.length, t: PRODUCTS.length});
+  $('#selCount').textContent = T('selCount', {n: S.sel.length, t: MAX_SEL});
+  const selFull = S.sel.length >= MAX_SEL;
   const ingTags = (p, cat, mini) =>
     `<div class="ing${mini?' mini2':''}">` +
     p.ing.map(c=>`<i class="${c===cat?'on':''}" style="--c:${CAT_COLOR[c]}">${catName(c)}</i>`).join('') +
@@ -164,8 +363,9 @@ function render(){
   let selHtml = '', idleHtml = '';
   R.rows.forEach((r,i)=>{
     if(!S.sel.includes(i)){
-      idleHtml += `<div class="item mini" data-i="${i}" style="--cat-c:${CAT_COLOR[R.cat]}">
+      idleHtml += `<div class="item mini${selFull?' lock':''}" data-i="${i}" style="--cat-c:${CAT_COLOR[R.cat]}">
         <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1411" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 7"/></svg></div>
+        <i class="pimg sm" style="background-image:url('${prodImg(r.p.n)}')"></i>
         <div class="nm">${prodName(r.p)}</div>
         <div class="pv ${r.hit?'hit':''}">${r.p.p}</div>
       </div>`;
@@ -174,6 +374,7 @@ function render(){
     const diff = r.val - r.no;
     selHtml += `<div class="item sel ${r.hit?'hit':''}" data-i="${i}" style="--cat-c:${r.hit?CAT_COLOR[R.cat]:'rgba(255,255,255,.12)'}">
       <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1411" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 7"/></svg></div>
+      <i class="pimg" style="background-image:url('${prodImg(r.p.n)}')"></i>
       <div class="info">
         <div class="nm">${prodName(r.p)}</div>
         ${ingTags(r.p, R.cat)}
@@ -212,7 +413,7 @@ function render(){
   $('#goodsCat').textContent = T('goodsCat', {cat: catName(R.cat), n: CAT_ADD[R.cat]});
   $('#goodsBody').innerHTML = R.rows.map(r=>
     `<tr class="${r.hit?'hi':''}" style="--cat-c:${r.hit?CAT_COLOR[R.cat]:'rgba(255,255,255,.12)'}">
-       <td>${prodName(r.p)}${ingTags(r.p, R.cat, true)}</td>
+       <td><div class="pcell"><i class="pimg sm" style="background-image:url('${prodImg(r.p.n)}')"></i><div class="pinfo"><div class="pnm">${prodName(r.p)}</div>${ingTags(r.p, R.cat, true)}</div></div></td>
        <td class="muted">${r.p.p}</td><td>${fmt(r.price,2)}</td>
        <td class="${r.hit?'muted':''}">${fmt(r.no,0)}</td>
        <td class="${r.hit?'hot':'muted'}">${fmt(r.val,0)}</td></tr>`).join('');
@@ -226,9 +427,22 @@ function render(){
   /* 雇员编排 */
   const usedEmp = EMP.filter(e=>S.used.includes(e.n));
   const idleEmp = EMP.filter(e=>!S.used.includes(e.n));
+  const empChips = e => {
+    let h = '';
+    STAT_META.forEach(([k,label,cls])=>{
+      if(e.s && e.s[k]!==undefined) h += `<i class="${cls}">${T(label)} +${trim(e.s[k])}</i>`;
+    });
+    (e.rules||[]).forEach(r=>{
+      const on = ruleOn(r, R.counts);
+      const cond = r.same ? T('sameTag',{n:r.same}) : `${catName(r.tag,true)}×${r.min}`;
+      STAT_META.forEach(([k,label,cls])=>{
+        if(r.s[k]!==undefined) h += `<i class="${cls} cd${on?' ok':''}">${cond} · ${T(label)} +${trim(r.s[k])}</i>`;
+      });
+    });
+    return h;
+  };
   const card = e => {
-    const chips = STAT_META.filter(([k])=> e.s[k]!==undefined)
-      .map(([k,label,cls])=>`<i class="${cls}">${T(label)} +${trim(e.s[k])}</i>`).join('');
+    const chips = empChips(e);
     return `<div class="emp ${S.used.includes(e.n)?'on':'off'}" data-n="${e.n}" data-cs="0">
       <div class="en"><i class="av" style="background-image:url('${empAv(e.n)}')"></i><span class="en-n">${empName(e.n)}</span></div>
       <div class="es">${chips}</div></div>`;
@@ -321,11 +535,31 @@ window.addEventListener('scroll', scrollSpy, {passive:true});
 document.addEventListener('click', e=>{
   const tab = e.target.closest('.tab');
   if(tab){ goView(tab.dataset.v); return; }
+  if(e.target.closest('#btnOpt')){ runOpt(); return; }
+  if(e.target.closest('#optApply')){ if(lastOpt && lastOpt.cat === catOf(parseYmd(S.date))) applyOpt(lastOpt); return; }
+  if(e.target.closest('#optReset')){ S.excl = []; lastOpt = null; render(); return; }
+  const op = e.target.closest('.op[data-n]');
+  if(op){
+    const n = op.dataset.n;
+    S.excl = S.excl || [];
+    const k = S.excl.indexOf(n);
+    if(k > -1) S.excl.splice(k,1);
+    else {
+      if(EMP.length - S.excl.length <= 1){ toast(T('optPoolEmpty')); return; }
+      S.excl.push(n);
+    }
+    S.excl = EMP_NAMES.filter(x=> S.excl.includes(x));
+    lastOpt = null; render(); return;
+  }
   if(e.target.closest('#foldBar')){ S.fold = !S.fold; render(); return; }
   const it = e.target.closest('.item');
   if(it){
     const i = +it.dataset.i, k = S.sel.indexOf(i);
-    if(k>-1) S.sel.splice(k,1); else S.sel.push(i);
+    if(k>-1) S.sel.splice(k,1);
+    else {
+      if(S.sel.length >= MAX_SEL){ toast(T('toastSelMax',{n:MAX_SEL})); return; }
+      S.sel.push(i);
+    }
     S.sel.sort((a,b)=>a-b); render(); return;
   }
   const emp = e.target.closest('.emp');
@@ -385,6 +619,8 @@ function toast(t){
     }
   }catch(e){}
   if(!Array.isArray(S.sel) || !S.sel.length) S.sel = DEF_SEL.slice();
+  S.sel = S.sel.filter((i,k,a)=> Number.isInteger(i) && i>=0 && i<PRODUCTS.length && a.indexOf(i)===k).sort((a,b)=>a-b).slice(0, MAX_SEL);
+  S.excl = Array.isArray(S.excl) ? EMP_NAMES.filter(n=> S.excl.includes(n)).slice(0, EMP.length-1) : [];
   if(S.auto || !S.date) S.date = ymd(effDate());
   const ql = new URLSearchParams(location.search).get('lang');   /* ?lang=en 可直接进英文 */
   if(ql === 'en' || ql === 'zh') S.lang = ql;
