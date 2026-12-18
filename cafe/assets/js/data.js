@@ -47,7 +47,7 @@ const CS = {n:'专属客服', s:{flowPct:1}, cs:true};
 
 /* 角色头像：assets/img/chars/<角色名>.webp（128px 方形头像） */
 const EMP_AV_DIR = 'assets/img/chars/';
-function empAv(n){ return EMP_AV_DIR + n + '.webp'; }
+function empAv(n){ return EMP_AV_DIR + n + '.webp?v=2'; }
 const EMP_NAMES = EMP.map(e=>e.n);
 const DEF_USED = ['哈尼娅','埃德嘉','海月','早雾','明音凛','妮夏','安魂曲','真红','伊洛伊','灵可'];
 const MAX_EMP = 10;

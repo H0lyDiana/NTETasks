@@ -229,7 +229,7 @@
       <button class="card-toggle" type="button" aria-expanded="${open}"
         aria-label="${esc(t("expandAria", { name: label, act: open ? t("close") : t("expand") }))}">
         <span class="char-name">${highlight(label, currentQuery)}</span>
-        <img class="char-img" src="assets/img/chars/${encodeURIComponent(c.name)}.webp" alt="" loading="lazy">
+        <img class="char-img" src="assets/img/chars/${encodeURIComponent(c.name)}.webp?v=2" alt="" loading="lazy">
         <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
     </article>`;
@@ -256,7 +256,7 @@
     return `<section class="detail" data-char="${esc(c.name)}" aria-label="${esc(t("detailAria", { name: charName(c.name) }))}">
       <div class="card-side">
         <h3 class="char-name">${highlight(charName(c.name), currentQuery)}</h3>
-        <img class="char-img" src="assets/img/chars/${encodeURIComponent(c.name)}.webp" alt="${esc(charName(c.name))}" loading="lazy">
+        <img class="char-img" src="assets/img/chars/${encodeURIComponent(c.name)}.webp?v=2" alt="${esc(charName(c.name))}" loading="lazy">
         <button class="detail-close" type="button">${esc(t("close"))}</button>
       </div>
       <div class="card-body">

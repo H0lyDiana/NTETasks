@@ -107,6 +107,10 @@ window.NTE_DATA = {
     { name: "妮夏",
       fast:  { items: ["学园制服包"], fav: 400, fons: 12000, where: "Oops!Chest礼品店（桥间地）" },
       cheap: { items: ["猫猫讨厌柠檬冰茶"], fav: 100, fons: 450, where: "抽风猫奶茶铺（桥间地/绘空町/米格尔区/新赫兰德区）" },
-      gift:  { items: ["识川"], fav: 200, fons: 5000, where: "白鲸书店（米格尔区）" } }
+      gift:  { items: ["识川"], fav: 200, fons: 5000, where: "白鲸书店（米格尔区）" } },
+    { name: "绘莉",
+      fast:  { items: ["占位"], fav: 400, fons: 12000, where: "Oops!Chest礼品店（桥间地）" },
+      cheap: { items: ["占位"], fav: 100, fons: 450, where: "抽风猫奶茶铺（桥间地/绘空町/米格尔区/新赫兰德区）" },
+      gift:  { items: ["占位"], fav: 200, fons: 5000, where: "白鲸书店（米格尔区）" } }
   ]
 };
