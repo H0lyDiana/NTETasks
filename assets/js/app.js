@@ -1197,12 +1197,16 @@
       const owner = LINK_OWNER.get(id);
       if (owner != null && state.done.includes(owner)) return;
       const per = numOf(state.perHour[id]);
-      const timeUp = !!m.clock && now - start >= m.clock * 3600000;
-      const earnUp = !!m.earn && per > 0 && earnedOf(id, start, now) >= m.earn;
-      if (!timeUp && !earnUp) return;
-      // 计时到点的那一轮，真正的重置时刻是「起点 + N 小时」；要是页面睡了很久，
-      // 用 now 盖章会比别处新勾的进度还晚，合并时会把它当成后发生的取消
-      const stamp = timeUp ? start + m.clock * 3600000 : now;
+      // 这一轮真正到点的时刻：clock = 起点 + N 小时；earn = 起点 + 收益攒够所需整点小时数。
+      // 两者都没到就还挂着。到点时刻必须按它本身盖章（不能盖 now）——页面睡了很久，
+      // 或者旧存档里留着上一轮的 started，一打开就会结算；如果盖 now（比如今天 11 点），
+      // 会比另一台设备刚勾上的进度（比如 11:15）还晚，合并时被当成「更晚的取消」把新勾选抹掉。
+      // 任务 42 即刻落槌 2026-12-21 那次「A 勾了、B 仍是未勾选」就是这条。
+      const clockAt = m.clock ? start + m.clock * 3600000 : Infinity;
+      const earnAt = m.earn && per > 0 ? start + Math.ceil(m.earn / per) * 3600000 : Infinity;
+      const resetAt = Math.min(clockAt, earnAt);
+      if (resetAt > now) return;
+      const stamp = resetAt;
       // 主任务到点 → 跟随它完成的从属一起重置；从属自己到点只清自己
       const scope = owner != null ? [id] : [id].concat(followingKids(id));
       scope.forEach((x) => {
